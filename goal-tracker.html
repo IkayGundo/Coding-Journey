@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Goal Tracker</title>
+  <style>
+    body {
+      background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 2.5rem 2rem 2rem 2rem;
+      max-width: 400px;
+      width: 100%;
+      margin-top: 3rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: #222;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .goal-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .goal-form input[type="text"], .goal-form input[type="number"] {
+      flex: 1 1 100px;
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+    .goal-form input[type="number"] {
+      max-width: 80px;
+    }
+    .goal-form button {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: #2196f3;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .goal-form button:hover {
+      background: #1769aa;
+    }
+    .goals-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .goal-item {
+      background: #f9f9f9;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      padding: 1rem 1rem 1rem 0.8rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      position: relative;
+    }
+    .goal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .goal-title {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #222;
+      flex: 1;
+      word-break: break-word;
+    }
+    .goal-complete {
+      color: #43a047;
+      font-size: 1.2rem;
+      margin-left: 0.5rem;
+    }
+    .goal-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .goal-progress-row input[type="number"] {
+      width: 60px;
+      padding: 0.3rem;
+      font-size: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .goal-progress-row button {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.95rem;
+      background: #2196f3;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .goal-progress-row button:hover {
+      background: #1769aa;
+    }
+    .progress-bar-bg {
+      background: #e3f2fd;
+      border-radius: 6px;
+      height: 16px;
+      width: 100%;
+      margin-top: 0.2rem;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, #2196f3 0%, #21cbf3 100%);
+      height: 100%;
+      border-radius: 6px 0 0 6px;
+      transition: width 0.3s;
+    }
+    .goal-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .goal-actions button {
+      background: #f44336;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .goal-actions button:hover {
+      background: #b71c1c;
+    }
+    .goal-actions .complete-btn {
+      background: #43a047;
+    }
+    .goal-actions .complete-btn:hover {
+      background: #2e7031;
+    }
+    .goal-item.completed {
+      opacity: 0.7;
+      background: #e8f5e9;
+    }
+    .goal-item.completed .goal-title {
+      text-decoration: line-through;
+      color: #888;
+    }
+    @media (max-width: 500px) {
+      .container {
+        padding: 1.2rem 0.5rem;
+      }
+      .goal-form input[type="text"] {
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Personal Goal Tracker</h1>
+    <form class="goal-form" id="goal-form" autocomplete="off">
+      <input type="text" id="goal-title" placeholder="Goal title (e.g., Read 10 books)" required />
+      <input type="number" id="goal-target" placeholder="Target" min="1" required />
+      <button type="submit">Add Goal</button>
+    </form>
+    <ul class="goals-list" id="goals-list"></ul>
+  </div>
+  <script>
+    const goalForm = document.getElementById('goal-form');
+    const goalTitleInput = document.getElementById('goal-title');
+    const goalTargetInput = document.getElementById('goal-target');
+    const goalsList = document.getElementById('goals-list');
+
+    function getGoals() {
+      return JSON.parse(localStorage.getItem('goals') || '[]');
+    }
+    function saveGoals(goals) {
+      localStorage.setItem('goals', JSON.stringify(goals));
+    }
+
+    function renderGoals() {
+      const goals = getGoals();
+      goalsList.innerHTML = '';
+      if (goals.length === 0) {
+        goalsList.innerHTML = '<li style="text-align:center;color:#aaa;">No goals yet.</li>';
+        return;
+      }
+      goals.forEach((goal, idx) => {
+        const li = document.createElement('li');
+        li.className = 'goal-item' + (goal.completed ? ' completed' : '');
+
+        // Header
+        const header = document.createElement('div');
+        header.className = 'goal-header';
+        const title = document.createElement('span');
+        title.className = 'goal-title';
+        title.textContent = goal.title;
+        header.appendChild(title);
+        if (goal.completed) {
+          const check = document.createElement('span');
+          check.className = 'goal-complete';
+          check.textContent = '✔';
+          header.appendChild(check);
+        }
+        li.appendChild(header);
+
+        // Progress row
+        const progressRow = document.createElement('div');
+        progressRow.className = 'goal-progress-row';
+        const progressInput = document.createElement('input');
+        progressInput.type = 'number';
+        progressInput.min = 0;
+        progressInput.max = goal.target;
+        progressInput.value = goal.progress;
+        progressInput.disabled = goal.completed;
+        progressRow.appendChild(progressInput);
+        const slash = document.createElement('span');
+        slash.textContent = '/';
+        progressRow.appendChild(slash);
+        const targetSpan = document.createElement('span');
+        targetSpan.textContent = goal.target;
+        progressRow.appendChild(targetSpan);
+        const updateBtn = document.createElement('button');
+        updateBtn.textContent = 'Update';
+        updateBtn.disabled = goal.completed;
+        updateBtn.addEventListener('click', () => {
+          let val = parseInt(progressInput.value, 10);
+          if (isNaN(val) || val < 0) val = 0;
+          if (val > goal.target) val = goal.target;
+          goal.progress = val;
+          if (goal.progress >= goal.target) goal.completed = true;
+          goals[idx] = goal;
+          saveGoals(goals);
+          renderGoals();
+        });
+        progressRow.appendChild(updateBtn);
+        li.appendChild(progressRow);
+
+        // Progress bar
+        const percent = Math.min(100, Math.round((goal.progress / goal.target) * 100));
+        const barBg = document.createElement('div');
+        barBg.className = 'progress-bar-bg';
+        const bar = document.createElement('div');
+        bar.className = 'progress-bar';
+        bar.style.width = percent + '%';
+        barBg.appendChild(bar);
+        li.appendChild(barBg);
+
+        // Actions
+        const actions = document.createElement('div');
+        actions.className = 'goal-actions';
+        const completeBtn = document.createElement('button');
+        completeBtn.textContent = 'Mark Complete';
+        completeBtn.className = 'complete-btn';
+        completeBtn.disabled = goal.completed;
+        completeBtn.addEventListener('click', () => {
+          goal.progress = goal.target;
+          goal.completed = true;
+          goals[idx] = goal;
+          saveGoals(goals);
+          renderGoals();
+        });
+        actions.appendChild(completeBtn);
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => {
+          if (confirm('Delete this goal?')) {
+            goals.splice(idx, 1);
+            saveGoals(goals);
+            renderGoals();
+          }
+        });
+        actions.appendChild(deleteBtn);
+        li.appendChild(actions);
+
+        goalsList.appendChild(li);
+      });
+    }
+
+    goalForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = goalTitleInput.value.trim();
+      const target = parseInt(goalTargetInput.value, 10);
+      if (!title || isNaN(target) || target < 1) return;
+      const goals = getGoals();
+      goals.push({ title, target, progress: 0, completed: false });
+      saveGoals(goals);
+      goalTitleInput.value = '';
+      goalTargetInput.value = '';
+      renderGoals();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderGoals);
+  </script>
+</body>
+</html> 

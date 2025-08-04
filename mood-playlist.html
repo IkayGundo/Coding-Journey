@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood-Based Playlist Generator</title>
+  <style>
+    body {
+      background: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 2.5rem 2rem 2rem 2rem;
+      max-width: 350px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 1.5rem;
+      color: #222;
+      letter-spacing: 0.5px;
+    }
+    .mood-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .mood-btn {
+      flex: 1 1 40%;
+      min-width: 120px;
+      background: #f6d365;
+      color: #222;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(253,160,133,0.08);
+    }
+    .mood-btn:hover, .mood-btn.active {
+      background: #fda085;
+      color: #fff;
+    }
+    .playlist {
+      margin-top: 1.5rem;
+      text-align: left;
+    }
+    .playlist-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+      color: #fda085;
+    }
+    .song-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .song-list li {
+      background: #f9f9f9;
+      margin-bottom: 0.5rem;
+      padding: 0.7rem 1rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .song-icon {
+      font-size: 1.2rem;
+      color: #fda085;
+    }
+    @media (max-width: 500px) {
+      .container {
+        padding: 1.2rem 0.5rem;
+      }
+      .mood-btn {
+        min-width: 90px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mood-Based Playlist Generator</h1>
+    <div class="mood-btns">
+      <button class="mood-btn" data-mood="Happy">😊 Happy</button>
+      <button class="mood-btn" data-mood="Sad">😢 Sad</button>
+      <button class="mood-btn" data-mood="Energetic">⚡ Energetic</button>
+      <button class="mood-btn" data-mood="Relaxed">🌙 Relaxed</button>
+    </div>
+    <div class="playlist" id="playlist"></div>
+  </div>
+  <script>
+    const playlists = {
+      Happy: [
+        { title: "Happy", artist: "Pharrell Williams" },
+        { title: "Can't Stop the Feeling!", artist: "Justin Timberlake" },
+        { title: "Good as Hell", artist: "Lizzo" },
+        { title: "Walking on Sunshine", artist: "Katrina & The Waves" },
+        { title: "Best Day of My Life", artist: "American Authors" },
+      ],
+      Sad: [
+        { title: "Someone Like You", artist: "Adele" },
+        { title: "Let Her Go", artist: "Passenger" },
+        { title: "Fix You", artist: "Coldplay" },
+        { title: "Say Something", artist: "A Great Big World & Christina Aguilera" },
+        { title: "Skinny Love", artist: "Birdy" },
+      ],
+      Energetic: [
+        { title: "Stronger", artist: "Kanye West" },
+        { title: "Don't Start Now", artist: "Dua Lipa" },
+        { title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars" },
+        { title: "Titanium", artist: "David Guetta ft. Sia" },
+        { title: "Can't Hold Us", artist: "Macklemore & Ryan Lewis" },
+      ],
+      Relaxed: [
+        { title: "Weightless", artist: "Marconi Union" },
+        { title: "Sunset Lover", artist: "Petit Biscuit" },
+        { title: "Holocene", artist: "Bon Iver" },
+        { title: "Banana Pancakes", artist: "Jack Johnson" },
+        { title: "Bloom", artist: "The Paper Kites" },
+      ],
+    };
+
+    const moodBtns = document.querySelectorAll('.mood-btn');
+    const playlistDiv = document.getElementById('playlist');
+
+    function renderPlaylist(mood) {
+      const songs = playlists[mood];
+      if (!songs) return;
+      playlistDiv.innerHTML = `
+        <div class="playlist-title">${mood} Playlist</div>
+        <ul class="song-list">
+          ${songs.map(song => `
+            <li><span class="song-icon">🎵</span> <span><strong>${song.title}</strong> <span style="color:#888;font-weight:400;">by</span> ${song.artist}</span></li>
+          `).join('')}
+        </ul>
+      `;
+    }
+
+    moodBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        moodBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPlaylist(btn.dataset.mood);
+      });
+    });
+  </script>
+</body>
+</html> 
